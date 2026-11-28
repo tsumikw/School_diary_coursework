@@ -1,0 +1,24 @@
+@model AdminPage
+@{
+    var titles = new Dictionary<string, string> { ["classes"] = "Классы", ["users"] = "Пользователи", ["years"] = "Учебные годы", ["enrollments"] = "Зачисления и переводы", ["subjects"] = "Предметы", ["lessons"] = "Расписание", ["audit"] = "Журнал действий" };
+    ViewData["Title"] = titles[Model.Section];
+}
+<div class="page-heading"><div><p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p><h1>@ViewData["Title"]</h1><p class="muted">Управление школьными данными и проверка их согласованности.</p></div><span class="badge">Администратор</span></div>
+<div asp-validation-summary="All" class="validation" role="alert"></div>
+@if (new[] { "classes", "enrollments", "lessons" }.Contains(Model.Section))
+{
+    <form method="get" class="filter card"><input type="hidden" name="section" value="@Model.Section" /><label for="yearId">Учебный год</label><select name="yearId" id="yearId">@foreach (var y in Model.Years) { <option value="@y.Id" selected="@(y.Id == Model.YearId)">@y.Name · @y.State</option> }</select><button class="secondary">Показать</button></form>
+    @if (!Model.Editable) { <div class="alert">Архивный или неактивный учебный год: доступен только просмотр. Незакрытое зачисление можно завершить для сохранения корректной истории.</div> }
+}
+@switch (Model.Section)
+{
+    case "users": <partial name="_Users" model="Model" /> break;
+    case "years": <partial name="_Years" model="Model" /> break;
+    case "classes": <partial name="_Classes" model="Model" /> break;
+    case "enrollments": <partial name="_Enrollments" model="Model" /> break;
+    case "subjects": <partial name="_Subjects" model="Model" /> break;
+    case "lessons": <partial name="_Lessons" model="Model" /> break;
+    case "audit":
+        <section class="card table-card"><h2>Последние 300 событий</h2><div class="table-scroll"><table><thead><tr><th>Время (местное)</th><th>Пользователь</th><th>Действие</th></tr></thead><tbody>@foreach (var item in Model.Audit) { <tr><td>@item.AtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td><td>@(Model.Users.FirstOrDefault(x => x.Id == item.ActorId)?.Login ?? "Система")</td><td>@item.Action</td></tr> }</tbody></table></div></section>
+        break;
+}

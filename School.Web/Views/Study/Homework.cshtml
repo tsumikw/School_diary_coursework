@@ -1,0 +1,28 @@
+@model HomeworkPage
+@{ ViewData["Title"] = "Домашнее задание"; var teacher = User.IsInRole(Roles.Teacher); var f = Model.Form; }
+<div class="page-heading"><div><p class="eyebrow">@(teacher ? "УЧИТЕЛЮ" : "УЧЕНИКУ")</p><h1>Домашнее задание</h1></div><span class="badge">Задания и сроки сдачи</span></div>
+<div asp-validation-summary="All" class="validation" role="alert"></div>
+@if (teacher)
+{
+<section class="card"><h2>@(f.Id == 0 ? "Выдать задание" : "Изменить задание")</h2>
+@if (Model.Assignments.Count == 0) { <p class="muted">В текущем учебном году вам не назначены уроки. Обратитесь к администратору.</p> }
+else
+{
+<form asp-action="SaveHomework" method="post" class="form-grid"><input type="hidden" name="Id" value="@f.Id" /><input type="hidden" name="Version" value="@f.Version" />
+<div><label for="SchoolClassId">Класс</label><select name="SchoolClassId" id="SchoolClassId" required><option value="">Выберите класс</option>@foreach (var a in Model.Assignments.DistinctBy(x => x.SchoolClassId)) { <option value="@a.SchoolClassId" selected="@(a.SchoolClassId == f.SchoolClassId)">@a.SchoolClass.Name</option> }</select></div>
+<div><label for="SubjectId">Предмет</label><select name="SubjectId" id="SubjectId" required><option value="">Выберите предмет</option>@foreach (var a in Model.Assignments.DistinctBy(x => x.SubjectId)) { <option value="@a.SubjectId" selected="@(a.SubjectId == f.SubjectId)">@a.Subject.Name</option> }</select></div>
+<div><label for="AssignedDate">Дата выдачи</label><input type="date" id="AssignedDate" name="AssignedDate" value="@f.AssignedDate.ToString("yyyy-MM-dd")" max="@SchoolService.Today.ToString("yyyy-MM-dd")" required /></div>
+<div><label for="DueDate">Срок сдачи</label><input type="date" id="DueDate" name="DueDate" value="@f.DueDate.ToString("yyyy-MM-dd")" required /></div>
+<div class="homework-input"><label for="Text">Текст домашнего задания</label><textarea name="Text" id="Text" rows="4" required maxlength="4000" placeholder="Упражнения, страницы учебника, пояснения…">@f.Text</textarea></div>
+<div class="form-actions"><button class="primary">Сохранить задание</button><a asp-action="Homework">Сбросить форму</a></div></form><p class="muted">Задание отображается в дневнике на дату сдачи. Класс и предмет должны соответствовать вашей нагрузке.</p>
+}
+</section>
+}
+<form method="get" class="card filter"><label class="check"><input type="checkbox" name="showPast" value="true" checked="@Model.ShowPast" /> Включая прошедшие сроки и архив</label><button class="secondary">Показать</button></form>
+@if (Model.Items.Count == 0) { <section class="card empty">@(Model.ShowPast ? "Домашних заданий пока нет." : "Актуальных домашних заданий нет.")</section> }
+@foreach (var day in Model.Items.GroupBy(x => x.DueDate))
+{
+<section class="card homework-day"><h2>К @day.Key.ToString("dd.MM.yyyy") @if (day.Key == SchoolService.Today) { <span class="badge">Сегодня</span> } else if (day.Key < SchoolService.Today) { <span class="badge gray">Срок прошёл</span> }</h2>
+@foreach (var h in day) { <article class="homework-item"><div class="section-heading"><div><strong class="subject-name">@h.Subject.Name</strong><small class="muted"> · @h.SchoolClass.Name · @h.SchoolClass.AcademicYear.Name</small></div>@if (teacher && h.SchoolClass.AcademicYear.IsCurrent) { <div class="actions"><a asp-action="Homework" asp-route-edit="@h.Id" asp-route-showPast="@Model.ShowPast">Изменить</a><form asp-action="DeleteHomework" method="post" data-confirm="Удалить домашнее задание?"><input type="hidden" name="id" value="@h.Id" /><input type="hidden" name="version" value="@h.Version" /><button class="danger-link">Удалить</button></form></div> }</div><p class="homework-text">@h.Text</p><small class="muted">Выдано @h.AssignedDate.ToString("dd.MM.yyyy") · @h.Teacher.FullName</small>@if (!teacher) { <a class="diary-link" asp-action="Diary" asp-route-date="@h.DueDate.ToString("yyyy-MM-dd")">Открыть в дневнике →</a> }</article> }
+</section>
+}

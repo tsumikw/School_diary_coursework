@@ -1,0 +1,105 @@
+@startuml
+title Диаграмма классов уровня реализации — ИС «Школа»
+hide empty members
+skinparam classAttributeIconSize 0
+package Controllers {
+ class AccountController { +Login(f: LoginForm): Task<IActionResult>
+ +Password(f: PasswordForm): Task<IActionResult> }
+ class AdminController { +SaveClass(f: ClassForm): Task<IActionResult>
+ +Enroll(f: EnrollmentForm): Task<IActionResult> }
+ class StudyController { +Journal(): Task<IActionResult>
+ +Grades(): Task<IActionResult>
+ +SaveGrade(f: GradeForm): Task<IActionResult> }
+}
+class SchoolService {
+ +SaveUser(f: UserForm, actor: int): Task
+ +SaveYear(f: YearForm, actor: int): Task
+ +SaveClass(f: ClassForm, actor: int): Task
+ +Enroll(f: EnrollmentForm, actor: int): Task
+ +Withdraw(id: int, end: DateOnly, reason: string, actor: int): Task
+ +SaveSubject(f: SubjectForm, actor: int): Task
+ +SaveLesson(f: LessonForm, actor: int): Task
+ +SaveGrade(f: GradeForm, teacher: int): Task
+ +DeleteGrade(id: int, version: Guid, teacher: int): Task
+}
+class SchoolDbContext { +Users: DbSet<User>
+ +Classes: DbSet<SchoolClass>
+ +Enrollments: DbSet<Enrollment>
+ +Lessons: DbSet<Lesson>
+ +Grades: DbSet<Grade> }
+class User { +Id: int
+ +Login: string
+ +NormalizedLogin: string
+ +PasswordHash: string
+ +FullName: string
+ +Role: string
+ +IsActive: bool
+ +SecurityStamp: string
+ +PersonalFileNumber: string?
+ +BirthDate: DateOnly? }
+class AcademicYear { +Id: int
+ +Name: string
+ +Start: DateOnly
+ +End: DateOnly
+ +IsCurrent: bool }
+class SchoolClass { +Id: int
+ +AcademicYearId: int
+ +Parallel: int
+ +Letter: string
+ +Capacity: int
+ +FormTeacherId: int? }
+class Enrollment { +Id: int
+ +StudentId: int
+ +SchoolClassId: int
+ +Start: DateOnly
+ +End: DateOnly?
+ +OrderNumber: string
+ +LeavingReason: string? }
+class Subject { +Id: int
+ +Name: string
+ +ShortName: string
+ +IsActive: bool }
+class Lesson { +Id: int
+ +SchoolClassId: int
+ +SubjectId: int
+ +TeacherId: int
+ +Day: int
+ +Number: int
+ +Room: string }
+class Grade { +Id: int
+ +StudentId: int
+ +SchoolClassId: int
+ +SubjectId: int
+ +TeacherId: int
+ +Date: DateOnly
+ +Value: int
+ +WorkType: string
+ +Comment: string?
+ +ModifiedUtc: DateTime
+ +Version: Guid }
+class AuditEntry { +Id: int
+ +AtUtc: DateTime
+ +ActorId: int?
+ +Action: string }
+AdminController --> SchoolService
+StudyController --> SchoolService
+AccountController --> SchoolDbContext
+AdminController --> SchoolDbContext
+StudyController --> SchoolDbContext
+SchoolService --> SchoolDbContext
+SchoolService ..> AuditEntry
+AcademicYear "1" -- "0..*" SchoolClass
+User "0..1" -- "0..*" SchoolClass : классный руководитель
+User "1" -- "0..*" Enrollment : ученик
+SchoolClass "1" -- "0..*" Enrollment
+SchoolClass "1" -- "0..*" Lesson
+Subject "1" -- "0..*" Lesson
+User "1" -- "0..*" Lesson : учитель
+SchoolClass "1" -- "0..*" Grade
+Subject "1" -- "0..*" Grade
+User "1" -- "0..*" Grade : ученик / учитель
+note bottom of User
+Роль фиксирована: Admin, Teacher, Student.
+Ролевые ограничения проверяет сервис.
+end note
+@enduml

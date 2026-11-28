@@ -1,0 +1,26 @@
+@startuml
+title Диаграмма развёртывания
+node "Компьютер пользователя" {
+ artifact "Веб-браузер" as Browser
+}
+node "Сервер приложения / локальный компьютер" {
+ node ".NET 8 / Kestrel" {
+ artifact "School.Web.dll" as App
+ artifact "Razor Views / CSS / JS" as UI
+ }
+ artifact "appsettings.json / переменные окружения" as Config
+ database "SQLite: App_Data/school.db\n(локальная альтернатива)" as SQLite
+}
+node "Сервер СУБД / тот же компьютер" {
+ database "SQL Server Express\nSchoolCoursework" as SQL
+}
+Browser --> App : HTTP localhost:5080\nHTTPS при публикации
+App --> UI
+App ..> Config
+App --> SQL : Microsoft.Data.SqlClient\nWindows-аутентификация
+App --> SQLite : Microsoft.Data.Sqlite
+note bottom of App
+Провайдер выбирается конфигурацией.
+Используется одна база, не две одновременно.
+end note
+@enduml

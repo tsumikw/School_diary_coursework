@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Обзор"; AcademicYear? year = ViewBag.Year; }
+<div class="page-heading"><div><p class="eyebrow">ГЛАВНАЯ / ОБЗОР</p><h1>Рабочее пространство</h1></div><span class="badge">@(year?.Name ?? "Учебный год не задан")</span></div>
+@if (User.IsInRole(Roles.Admin))
+{
+<div class="stats"><div class="card"><p>Классов в текущем году</p><strong>@ViewBag.ClassCount</strong><span>Учебные коллективы</span></div><div class="card"><p>Активных учеников</p><strong>@ViewBag.StudentCount</strong><span>Учётные записи</span></div><div class="card"><p>Активных учителей</p><strong>@ViewBag.TeacherCount</strong><span>Педагогический состав</span></div></div>
+<h2>Быстрый доступ</h2><div class="tiles"><a class="card tile" asp-controller="Admin" asp-action="Index" asp-route-section="classes"><span class="tile-icon">К</span><h3>Классы и состав</h3><p>Карточки классов и классные руководители.</p><b>Открыть →</b></a><a class="card tile" asp-controller="Admin" asp-action="Index" asp-route-section="enrollments"><span class="tile-icon">З</span><h3>Движение учеников</h3><p>Зачисления, переводы и история обучения.</p><b>Открыть →</b></a><a class="card tile" asp-controller="Admin" asp-action="Index" asp-route-section="lessons"><span class="tile-icon">Р</span><h3>Расписание</h3><p>Уроки без пересечений и накладок.</p><b>Открыть →</b></a></div>
+}
+else
+{
+<h2>Ваши разделы</h2><div class="tiles"><a class="card tile" asp-controller="Study" asp-action="@(User.IsInRole(Roles.Teacher) ? "Journal" : "Grades")"><span class="tile-icon">О</span><h3>@(User.IsInRole(Roles.Teacher) ? "Классный журнал" : "Мои оценки")</h3><p>Результаты обучения по предметам и датам.</p><b>Перейти →</b></a><a class="card tile" asp-controller="Study" asp-action="Timetable"><span class="tile-icon">Р</span><h3>Моё расписание</h3><p>План занятий на учебную неделю.</p><b>Перейти →</b></a></div>
+}

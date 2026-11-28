@@ -1,0 +1,29 @@
+@startuml
+title Диаграмма модулей
+package "School.Web" {
+ [Views / Razor] as Views
+ [Controllers] as Controllers
+ [Models / Forms] as Models
+ [SchoolService] as Service
+ [SchoolDbContext / Seed] as Data
+ [wwwroot / CSS / JS] as Assets
+ Views ..> Models
+ Controllers --> Views
+ Controllers --> Service
+ Controllers --> Data
+ Service --> Data
+ Service ..> Models
+ Data ..> Models
+ Views ..> Assets
+}
+component "ASP.NET Core Authentication\nPasswordHasher" as Auth
+component "Entity Framework Core" as EF
+database "SQL Server / SQLite" as DB
+Controllers --> Auth
+Data --> EF
+EF --> DB
+package "School.Tests" { [BusinessRulesTests] as Unit
+ [WebTests] as Web }
+Unit ..> Service
+Web ..> Controllers
+@enduml

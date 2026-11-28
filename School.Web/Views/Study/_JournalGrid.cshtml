@@ -1,0 +1,28 @@
+@model JournalPage
+@using System.Globalization
+@{
+    var selected = Model.Assignments.FirstOrDefault(x => x.SchoolClassId == Model.ClassId && x.SubjectId == Model.SubjectId);
+    var lessonDays = Model.Assignments.Where(x => x.SchoolClassId == Model.ClassId && x.SubjectId == Model.SubjectId).Select(x => x.Day).ToHashSet();
+    var dates = Model.Grades.Select(x => x.Date).ToHashSet();
+    if (selected != null)
+    {
+        var start = Model.From > selected.SchoolClass.AcademicYear.Start ? Model.From : selected.SchoolClass.AcademicYear.Start;
+        var end = Model.To < selected.SchoolClass.AcademicYear.End ? Model.To : selected.SchoolClass.AcademicYear.End;
+        for (var d = start; d <= end;)
+        {
+            if (lessonDays.Contains((int)d.DayOfWeek)) dates.Add(d);
+            if (d == DateOnly.MaxValue) break;
+            d = d.AddDays(1);
+        }
+    }
+    var columns = dates.OrderBy(x => x).ToList();
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+}
+<section class="card table-card"><h2>Журнал по датам</h2><div class="table-scroll"><table class="journal-grid"><caption class="sr-only">Оценки учеников по датам уроков за выбранный период</caption><thead><tr><th rowspan="3" scope="col">№</th><th rowspan="3" scope="col">Ученик</th>@foreach (var month in columns.GroupBy(x => new { x.Year, x.Month })) { <th colspan="@month.Count()" scope="colgroup" class="month-heading">@month.First().ToString("MMMM yyyy", ru)</th> }<th rowspan="3" scope="col">Средний<br />балл</th></tr><tr>@foreach (var date in columns) { <th scope="col" class="date-heading"><span class="day-number">@date.ToString("dd")</span>@date.ToString("ddd", ru)</th> }</tr><tr>@foreach (var date in columns) { <th class="work-heading">@{ var types = Model.Grades.Where(x => x.Date == date).Select(x => x.WorkType).Distinct().ToList(); }@(types.Count == 0 ? "—" : string.Join(" / ", types.Select(x => x switch { "Ответ на уроке" => "ОТВ", "Контрольная работа" => "КР", "Самостоятельная работа" => "СР", "Домашняя работа" => "ДР", _ => x })))</th> }</tr></thead><tbody>
+@{ var index = 0; }
+@foreach (var e in Model.Students)
+{
+    var grades = Model.Grades.Where(x => x.StudentId == e.StudentId).ToList();
+    <tr><td>@(++index)</td><th scope="row" class="student-column">@e.Student.FullName</th>@foreach (var date in columns) { <td>@foreach (var grade in grades.Where(x => x.Date == date)) { <span class="grade-chip grade-@grade.Value" title="@grade.WorkType · @grade.Comment">@grade.Value</span> }</td> }<td>@(grades.Count == 0 ? "—" : grades.Average(x => x.Value).ToString("0.00"))</td></tr>
+}
+</tbody></table></div>@if (Model.Students.Count == 0) { <p class="empty">Учеников за выбранный период нет.</p> }</section>

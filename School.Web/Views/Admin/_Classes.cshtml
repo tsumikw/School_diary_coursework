@@ -1,0 +1,16 @@
+@model AdminPage
+@{ var f = Model.Form as ClassForm ?? new ClassForm { AcademicYearId = Model.YearId ?? 0 }; }
+@if (Model.Editable)
+{
+<section class="card"><h2>@(f.Id == 0 ? "Добавить класс" : "Изменить класс")</h2><form asp-action="SaveClass" method="post" class="form-grid"><input type="hidden" name="Id" value="@f.Id" /><input type="hidden" name="AcademicYearId" value="@Model.YearId" />
+<div><label for="Parallel">Параллель</label><input type="number" id="Parallel" name="Parallel" value="@f.Parallel" min="1" max="11" required /></div><div><label for="Letter">Литера</label><input id="Letter" name="Letter" value="@f.Letter" maxlength="3" required /></div><div><label for="Capacity">Предельная наполняемость</label><input type="number" id="Capacity" name="Capacity" value="@f.Capacity" min="1" max="50" required /></div>
+<div><label for="FormTeacherId">Классный руководитель</label><select id="FormTeacherId" name="FormTeacherId"><option value="">Не назначен</option>@foreach (var t in Model.Users.Where(x => x.Role == Roles.Teacher && x.IsActive)) { <option value="@t.Id" selected="@(f.FormTeacherId == t.Id)">@t.FullName</option> }</select></div>
+<div class="form-actions"><button class="primary">Сохранить класс</button><a asp-action="Index" asp-route-section="classes" asp-route-yearId="@Model.YearId">Сбросить форму</a></div></form></section>
+}
+<section class="card table-card"><h2>Справочник классов <small>@Model.Classes.Count</small></h2><div class="table-scroll"><table><thead><tr><th>Класс</th><th>Классный руководитель</th><th>Учеников / мест</th><th>Действия</th></tr></thead><tbody>
+@foreach (var c in Model.Classes)
+{
+var count = Model.Enrollments.Count(x => x.SchoolClassId == c.Id && x.Start <= SchoolService.Today && (x.End == null || x.End > SchoolService.Today));
+<tr><td><a asp-action="ClassDetails" asp-route-id="@c.Id"><strong>@c.Name</strong></a></td><td>@(c.FormTeacher?.FullName ?? "Не назначен")</td><td><span class="badge">@count / @c.Capacity</span></td><td class="actions"><a asp-action="ClassDetails" asp-route-id="@c.Id">Состав</a>@if (Model.Editable) { <a asp-action="Index" asp-route-section="classes" asp-route-edit="@c.Id">Изменить</a><form asp-action="DeleteClass" method="post" data-confirm="Удалить пустой класс?"><input type="hidden" name="id" value="@c.Id" /><button class="danger-link">Удалить</button></form> }</td></tr>
+}
+</tbody></table></div>@if (Model.Classes.Count == 0) { <p class="empty">Классы не найдены. Создайте учебный год и добавьте класс.</p> }</section>

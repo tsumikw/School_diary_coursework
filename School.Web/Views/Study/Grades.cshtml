@@ -1,0 +1,15 @@
+@model MyGradesPage
+@{ ViewData["Title"] = "Успеваемость"; }
+<div class="page-heading"><div><p class="eyebrow">УЧЕНИКУ / ОЦЕНКИ</p><h1>Успеваемость</h1></div><span class="badge">Пятибалльная система</span></div>
+<div asp-validation-summary="All" class="validation"></div>
+<form method="get" class="card filter"><label for="from">С</label><input type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" required /><label for="to">По</label><input type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" required /><button class="primary">Показать</button></form>
+<section class="card table-card"><div class="table-scroll"><table class="performance-table"><caption class="sr-only">Количество оценок по предметам и доля четвёрок и пятёрок за выбранный период</caption><thead><tr><th rowspan="2" scope="col">№<br />п/п</th><th rowspan="2" scope="col" class="subject-column">Предмет</th><th colspan="5" scope="colgroup">5-балльная система</th></tr><tr>@for (var value = 5; value >= 2; value--) { <th scope="col"><span class="grade-chip grade-@value">@value</span></th> }<th scope="col"><span class="grade-chip grade-4">4 и 5</span></th></tr></thead><tbody>
+@{ var index = 0; }
+@foreach (var subject in Model.Subjects)
+{
+    var grades = Model.Grades.Where(x => x.SubjectId == subject.Id).ToList();
+    var percent = grades.Count == 0 ? (double?)null : 100.0 * grades.Count(x => x.Value >= 4) / grades.Count;
+    <tr><td>@(++index)</td><th scope="row" class="subject-column">@subject.Name</th>@for (var value = 5; value >= 2; value--) { var count = grades.Count(x => x.Value == value); <td>@if (count > 0) { <span class="grade-chip grade-@value" title="Оценка @value: @count шт.">@count</span> } else { <span class="no-marks">—</span> }</td> }<td>@if (percent.HasValue) { <span class="quality-score">@percent.Value.ToString("0.#")%</span> } else { <span class="no-marks">—</span> }</td></tr>
+}
+</tbody></table></div>@if (Model.Subjects.Count == 0) { <p class="empty">Предметов и оценок за выбранный период нет.</p> }<p class="table-note">В столбцах 5, 4, 3, 2 указано количество оценок. «4 и 5» = количество четвёрок и пятёрок / все оценки × 100%. Если оценок нет, отображается «—».</p></section>
+<section class="card table-card"><h2>Подробные оценки</h2><div class="table-scroll"><table><thead><tr><th>Дата</th><th>Предмет</th><th>Оценка</th><th>Вид работы</th><th>Комментарий</th><th>Учитель</th></tr></thead><tbody>@foreach (var g in Model.Grades) { <tr><td>@g.Date.ToString("dd.MM.yyyy")</td><td>@g.Subject.Name</td><td><span class="grade-chip grade-@g.Value">@g.Value</span></td><td>@g.WorkType</td><td>@g.Comment</td><td>@g.Teacher.FullName</td></tr> }</tbody></table></div>@if (Model.Grades.Count == 0) { <p class="empty">Оценок за выбранный период нет.</p> }</section>

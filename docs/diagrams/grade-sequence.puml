@@ -1,0 +1,34 @@
+@startuml
+title Сохранение оценки — последовательность реализации
+actor Учитель as Teacher
+boundary "Views/Study/Journal" as View
+control StudyController as Controller
+control SchoolService as Service
+entity SchoolDbContext as DB
+database "База данных" as SQL
+Teacher -> View : заполнить форму
+View -> Controller : POST SaveGrade(GradeForm)
+Controller -> Controller : роль, antiforgery, ModelState
+Controller -> Service : SaveGrade(form, Actor)
+Service -> DB : BeginTransaction(Serializable)
+Service -> DB : класс, уроки, зачисления, оценка
+DB -> SQL : параметризованные SELECT
+SQL --> DB : записи
+DB --> Service : сущности
+Service -> Service : права, даты, значение,
+зачисление, версия
+alt условия выполнены
+ Service -> DB : SaveChangesAsync()
+ DB -> SQL : INSERT/UPDATE Grade + AuditEntry
+ SQL --> DB : успех
+ Service -> DB : CommitAsync()
+ Service --> Controller : Task completed
+ Controller --> View : redirect Journal
+ View --> Teacher : обновлённые оценки
+else нарушение правила
+ Service --> Controller : RuleException
+ Service -> DB : Dispose transaction / rollback
+ Controller --> View : форма с ошибкой
+ View --> Teacher : объяснение отказа
+end
+@enduml

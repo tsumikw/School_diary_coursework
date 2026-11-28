@@ -1,0 +1,22 @@
+@model DiaryPage
+@using System.Globalization
+@{ ViewData["Title"] = "Дневник"; var ru = CultureInfo.GetCultureInfo("ru-RU"); var subjectsWithLessons = Model.Lessons.Select(x => x.SubjectId).ToHashSet(); }
+<div class="page-heading"><div><p class="eyebrow">УЧЕНИКУ</p><h1>Дневник</h1></div>@if (Model.SchoolClass != null) { <span class="badge">@Model.SchoolClass.Name · @Model.SchoolClass.AcademicYear.Name</span> }</div>
+<div class="card diary-navigation"><a class="secondary day-arrow" asp-action="Diary" asp-route-date="@(Model.Date > DateOnly.MinValue ? Model.Date.AddDays(-1).ToString("yyyy-MM-dd") : Model.Date.ToString("yyyy-MM-dd"))" aria-label="Предыдущий день">←</a><form method="get" class="filter"><label for="date">Дата</label><input type="date" id="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" required /><button class="primary">Показать</button></form><a class="secondary day-arrow" asp-action="Diary" asp-route-date="@(Model.Date < DateOnly.MaxValue ? Model.Date.AddDays(1).ToString("yyyy-MM-dd") : Model.Date.ToString("yyyy-MM-dd"))" aria-label="Следующий день">→</a><a asp-action="Diary">Сегодня</a></div>
+<section class="card diary-card"><h2>@Model.Date.ToString("dddd, d MMMM yyyy", ru)</h2>
+@if (Model.SchoolClass == null) { <p class="empty">На выбранную дату нет зачисления в класс этого учебного года.</p> }
+else
+{
+    @foreach (var lesson in Model.Lessons)
+    {
+        var firstLesson = Model.Lessons.First(x => x.SubjectId == lesson.SubjectId).Id == lesson.Id;
+        <article class="diary-row"><div class="diary-subject"><strong>@lesson.Subject.Name</strong><span>@lesson.Number урок</span><small>@lesson.Teacher.FullName · каб. @lesson.Room</small></div><div class="diary-marks" aria-label="Оценки">@if (firstLesson) { foreach (var grade in Model.Grades.Where(x => x.SubjectId == lesson.SubjectId)) { <span class="grade-chip grade-@grade.Value" title="@grade.WorkType · @grade.Comment">@grade.Value</span> } }</div><div class="diary-homework">@if (firstLesson) { foreach (var h in Model.Homework.Where(x => x.SubjectId == lesson.SubjectId)) { <div><span class="homework-label">Домашнее задание</span><p class="homework-text">@h.Text</p><small>Срок: @h.DueDate.ToString("dd.MM.yyyy")</small></div> } }</div></article>
+    }
+    @foreach (var subjectId in Model.Homework.Select(x => x.SubjectId).Concat(Model.Grades.Select(x => x.SubjectId)).Distinct().Where(x => !subjectsWithLessons.Contains(x)))
+    {
+        var subjectName = Model.Homework.FirstOrDefault(x => x.SubjectId == subjectId)?.Subject.Name ?? Model.Grades.First(x => x.SubjectId == subjectId).Subject.Name;
+        <article class="diary-row"><div class="diary-subject"><strong>@subjectName</strong><span>Без урока в расписании</span></div><div class="diary-marks">@foreach (var g in Model.Grades.Where(x => x.SubjectId == subjectId)) { <span class="grade-chip grade-@g.Value" title="@g.WorkType · @g.Comment">@g.Value</span> }</div><div class="diary-homework">@foreach (var h in Model.Homework.Where(x => x.SubjectId == subjectId)) { <div><span class="homework-label">Домашнее задание</span><p class="homework-text">@h.Text</p><small>Срок: @h.DueDate.ToString("dd.MM.yyyy")</small></div> }</div></article>
+    }
+    @if (Model.Lessons.Count == 0 && Model.Homework.Count == 0 && Model.Grades.Count == 0) { <p class="empty">На этот день нет уроков, оценок и домашних заданий.</p> }
+}
+</section>

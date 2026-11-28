@@ -1,0 +1,17 @@
+@model AdminPage
+@{ var f = Model.Form as UserForm ?? new UserForm(); }
+<section class="card"><h2>@(f.Id == 0 ? "Новая учётная запись" : "Редактирование пользователя")</h2>
+<form asp-action="SaveUser" method="post" class="form-grid"><input type="hidden" name="Id" value="@f.Id" />
+<div><label for="Login">Логин</label><input id="Login" name="Login" value="@f.Login" required pattern="[A-Za-z0-9_.-]{3,64}" maxlength="64" autocomplete="off" /></div>
+<div><label for="FullName">ФИО</label><input id="FullName" name="FullName" value="@f.FullName" required maxlength="150" /></div>
+<div><label for="Role">Роль @(f.Id != 0 ? "(не изменяется)" : "")</label><select id="Role" name="Role">@foreach (var role in new[] { Roles.Student, Roles.Teacher, Roles.Admin }) { <option value="@role" selected="@(f.Role == role)">@Roles.Label(role)</option> }</select></div>
+<div><label for="Password">@(f.Id == 0 ? "Начальный пароль" : "Новый пароль (пусто — не менять)")</label><input type="password" id="Password" name="Password" minlength="8" maxlength="128" required="@(f.Id == 0)" autocomplete="new-password" /></div>
+<div><label for="PersonalFileNumber">Номер личного дела (для ученика)</label><input id="PersonalFileNumber" name="PersonalFileNumber" value="@f.PersonalFileNumber" maxlength="50" /></div>
+<div><label for="BirthDate">Дата рождения</label><input type="date" id="BirthDate" name="BirthDate" value="@f.BirthDate?.ToString("yyyy-MM-dd")" /></div>
+<div><label for="Phone">Телефон</label><input id="Phone" name="Phone" value="@f.Phone" maxlength="32" /></div>
+<div><label for="Email">Электронная почта</label><input type="email" id="Email" name="Email" value="@f.Email" maxlength="150" /></div>
+<div class="form-actions"><label class="check"><input type="checkbox" name="IsActive" value="true" checked="@f.IsActive" /> Учётная запись активна</label><input type="hidden" name="IsActive" value="false" /><button class="primary">Сохранить</button><a asp-action="Index" asp-route-section="users">Сбросить форму</a></div>
+</form></section>
+<section class="card table-card"><div class="section-heading"><h2>Учётные записи <small>@Model.Users.Count</small></h2><input class="table-search" aria-label="Поиск пользователей" placeholder="Поиск по таблице…" data-table-search="users-table" /></div><div class="table-scroll"><table id="users-table"><thead><tr><th>ФИО / логин</th><th>Роль</th><th>Личное дело</th><th>Статус</th><th></th></tr></thead><tbody>
+@foreach (var u in Model.Users) { <tr><td><strong>@u.FullName</strong><small>@u.Login</small></td><td>@Roles.Label(u.Role)</td><td>@u.PersonalFileNumber</td><td><span class="badge @(u.IsActive ? "" : "gray")">@(u.IsActive ? "Активен" : "Заблокирован")</span></td><td><a asp-action="Index" asp-route-section="users" asp-route-edit="@u.Id">Изменить</a></td></tr> }
+</tbody></table></div></section>

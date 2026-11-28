@@ -1,0 +1,15 @@
+@model AdminPage
+@{ var f = Model.Form as LessonForm ?? new LessonForm(); }
+@if (Model.Editable)
+{
+<section class="card"><h2>@(f.Id == 0 ? "Добавить урок" : "Изменить урок")</h2><form asp-action="SaveLesson" method="post" class="form-grid"><input type="hidden" name="Id" value="@f.Id" />
+<div><label for="SchoolClassId">Класс</label><select id="SchoolClassId" name="SchoolClassId" required><option value="">Выберите класс</option>@foreach (var c in Model.Classes) { <option value="@c.Id" selected="@(f.SchoolClassId == c.Id)">@c.Name</option> }</select></div>
+<div><label for="SubjectId">Предмет</label><select id="SubjectId" name="SubjectId" required><option value="">Выберите предмет</option>@foreach (var s in Model.Subjects.Where(x => x.IsActive)) { <option value="@s.Id" selected="@(f.SubjectId == s.Id)">@s.Name</option> }</select></div>
+<div><label for="TeacherId">Учитель</label><select id="TeacherId" name="TeacherId" required><option value="">Выберите учителя</option>@foreach (var t in Model.Users.Where(x => x.Role == Roles.Teacher && x.IsActive)) { <option value="@t.Id" selected="@(f.TeacherId == t.Id)">@t.FullName</option> }</select></div>
+<div><label for="Day">День недели</label><select id="Day" name="Day">@for (var i = 1; i <= 6; i++) { <option value="@i" selected="@(f.Day == i)">@SchoolService.Days[i]</option> }</select></div>
+<div><label for="Number">Номер урока</label><input type="number" id="Number" name="Number" min="1" max="10" value="@f.Number" required /></div><div><label for="Room">Кабинет</label><input id="Room" name="Room" value="@f.Room" maxlength="20" required /></div>
+<div class="form-actions"><button class="primary">Сохранить урок</button><a asp-action="Index" asp-route-section="lessons" asp-route-yearId="@Model.YearId">Сбросить форму</a></div></form><p class="muted">Система проверяет занятость класса, учителя и кабинета в выбранное время.</p></section>
+}
+<section class="card table-card"><h2>Недельное расписание</h2><div class="table-scroll"><table><thead><tr><th>День / урок</th><th>Класс</th><th>Предмет</th><th>Учитель</th><th>Кабинет</th><th></th></tr></thead><tbody>
+@foreach (var l in Model.Lessons) { <tr><td>@SchoolService.Days[l.Day]<small>Урок @l.Number</small></td><td><strong>@l.SchoolClass.Name</strong></td><td>@l.Subject.Name</td><td>@l.Teacher.FullName</td><td>@l.Room</td><td class="actions">@if (Model.Editable) { <a asp-action="Index" asp-route-section="lessons" asp-route-edit="@l.Id">Изменить</a><form asp-action="DeleteLesson" method="post" data-confirm="Удалить урок из расписания?"><input type="hidden" name="id" value="@l.Id" /><button class="danger-link">Удалить</button></form> }</td></tr> }
+</tbody></table></div>@if (Model.Lessons.Count == 0) { <p class="empty">Расписание не составлено.</p> }</section>

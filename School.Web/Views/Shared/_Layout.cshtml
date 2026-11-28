@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Школа</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/diary.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-icon">Ш</span> ШКОЛА</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="account"><span>@User.Identity.Name <small>@Roles.Label(User.FindFirstValue(ClaimTypes.Role) ?? "")</small></span>
+            <a asp-controller="Account" asp-action="Password">Пароль</a>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="quiet">Выйти</button></form>
+        </div>
+    }
+</header>
+<div class="shell @(User.Identity?.IsAuthenticated != true ? "anonymous" : "")">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside>
+        <p class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+        <nav aria-label="Главное меню">
+        <a asp-controller="Home" asp-action="Index">Обзор</a>
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="classes">Классы</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="enrollments">Зачисления и переводы</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="users">Пользователи</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="subjects">Предметы</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="lessons">Расписание</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="years">Учебные годы</a>
+            <a asp-controller="Admin" asp-action="Index" asp-route-section="audit">Журнал действий</a>
+        }
+        @if (User.IsInRole(Roles.Teacher)) { <a asp-controller="Study" asp-action="Journal">Классный журнал</a> }
+        @if (User.IsInRole(Roles.Student)) { <a asp-controller="Study" asp-action="Diary">Дневник</a><a asp-controller="Study" asp-action="Grades">Успеваемость</a> }
+        @if (User.IsInRole(Roles.Student) || User.IsInRole(Roles.Teacher)) { <a asp-controller="Study" asp-action="Homework">Домашнее задание</a> }
+        @if (!User.IsInRole(Roles.Admin)) { <a asp-controller="Study" asp-action="Timetable">Моё расписание</a> }
+        </nav>
+        <div class="sidebar-note">Информационная система<br /><strong>«Школа»</strong><br />Курсовой проект · 2026</div>
+    </aside>
+}
+<main>
+    @if (TempData["Success"] is string success) { <div class="alert success" role="status">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="alert error" role="alert">@error</div> }
+    @RenderBody()
+    <footer>Система учёта классов <span>Данные доступны в соответствии с вашей ролью</span></footer>
+</main>
+</div>
+</body>
+</html>

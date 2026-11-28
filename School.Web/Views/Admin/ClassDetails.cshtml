@@ -1,0 +1,5 @@
+@model List<Enrollment>
+@{ SchoolClass c = ViewBag.Class; ViewData["Title"] = "Класс " + c.Name; var now = SchoolService.Today; }
+<p class="eyebrow">КАРТОЧКА КЛАССА / @c.AcademicYear.Name</p><h1>@c.Name</h1>
+<section class="card"><p><strong>Классный руководитель:</strong> @(c.FormTeacher?.FullName ?? "Не назначен")</p><p><strong>Наполняемость на сегодня:</strong> @Model.Count(x => x.Start <= now && (x.End == null || x.End > now)) / @c.Capacity</p><a asp-action="Index" asp-route-section="classes" asp-route-yearId="@c.AcademicYearId">← К списку классов</a></section>
+<section class="card table-card"><h2>Состав и история зачислений</h2><table><thead><tr><th>Ученик</th><th>Личное дело</th><th>Зачисление</th><th>Выбытие</th><th>Статус на сегодня</th></tr></thead><tbody>@foreach (var e in Model) { <tr><td>@e.Student.FullName</td><td>@e.Student.PersonalFileNumber</td><td>@e.Start.ToString("dd.MM.yyyy")</td><td>@e.End?.ToString("dd.MM.yyyy")</td><td>@(e.Start <= now && (e.End == null || e.End > now) ? "Обучается" : "История")</td></tr> }</tbody></table></section>

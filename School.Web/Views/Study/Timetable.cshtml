@@ -1,0 +1,9 @@
+@model List<Lesson>
+@{ ViewData["Title"] = "Моё расписание"; }
+<div class="page-heading"><div><p class="eyebrow">УЧЕБНЫЙ ПРОЦЕСС</p><h1>Моё расписание</h1><p class="muted">Недельный план занятий @(ViewBag.ClassName == null ? "" : "· " + ViewBag.ClassName)</p></div><span class="badge">Понедельник — суббота</span></div>
+@if (ViewBag.Message != null) { <div class="alert">@ViewBag.Message</div> }
+else if (Model.Count == 0) { <section class="card empty"><h2>Расписание не составлено</h2><p>Уроки появятся после заполнения расписания администратором.</p></section> }
+else
+{
+<div class="timetable">@for (var day = 1; day <= 6; day++) { var lessons = Model.Where(x => x.Day == day).ToList(); <section class="card day-card"><h2>@SchoolService.Days[day]</h2>@if (lessons.Count == 0) { <p class="muted">Занятий нет</p> }@foreach (var l in lessons) { <div class="lesson"><span class="lesson-number">@l.Number</span><div><strong>@l.Subject.Name</strong><small>@(User.IsInRole(Roles.Teacher) ? l.SchoolClass.Name : l.Teacher.FullName)</small><span class="room">Кабинет @l.Room</span></div></div> }</section> }</div>
+}

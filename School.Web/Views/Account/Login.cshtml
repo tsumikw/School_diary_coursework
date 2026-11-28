@@ -1,0 +1,15 @@
+@model LoginForm
+@{ ViewData["Title"] = "Вход"; }
+<div class="login-grid login-simple">
+    <section class="card login-card"><p class="eyebrow">ДОБРО ПОЖАЛОВАТЬ</p><h2>Вход в систему</h2><p class="muted">Используйте учётную запись, выданную администратором.</p>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <label for="Login">Логин</label><input asp-for="Login" autocomplete="username" required autofocus maxlength="64" placeholder="Ваш логин" />
+        <label for="Password">Пароль</label><input asp-for="Password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Ваш пароль" />
+        <button class="primary wide">Войти в систему <span>→</span></button>
+    </form>
+    @if (ViewBag.Demo == true)
+    { <div class="demo"><strong>Демонстрационный режим</strong><p>Логины: <code>admin</code>, <code>teacher</code>, <code>student</code><br />Пароль: <code>School2026!</code></p><small>Учётные записи созданы при первом запуске. Если пароль уже изменён, используйте новый.</small></div> }
+    </section>
+</div>

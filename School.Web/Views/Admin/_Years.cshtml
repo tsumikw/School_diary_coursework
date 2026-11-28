@@ -1,0 +1,8 @@
+@model AdminPage
+@{ var f = Model.Form as YearForm ?? new YearForm { Start = new DateOnly(DateTime.Today.Year, 9, 1), End = new DateOnly(DateTime.Today.Year + 1, 8, 31) }; }
+<section class="card"><h2>@(f.Id == 0 ? "Новый учебный год" : "Изменить учебный год")</h2><form asp-action="SaveYear" method="post" class="form-grid"><input type="hidden" name="Id" value="@f.Id" />
+<div><label for="Name">Название</label><input id="Name" name="Name" value="@f.Name" placeholder="2026/2027" required maxlength="30" /></div>
+<div><label for="Start">Начало</label><input type="date" id="Start" name="Start" value="@f.Start.ToString("yyyy-MM-dd")" required /></div>
+<div><label for="End">Окончание</label><input type="date" id="End" name="End" value="@f.End.ToString("yyyy-MM-dd")" required /></div>
+<div class="form-actions"><label class="check"><input type="checkbox" name="IsCurrent" value="true" checked="@f.IsCurrent" /> Сделать текущим</label><input type="hidden" name="IsCurrent" value="false" /><button class="primary">Сохранить</button><a asp-action="Index" asp-route-section="years">Сбросить форму</a></div></form><p class="muted">При смене текущего года прежние классы остаются в архиве. Перед новым зачислением завершите прошлое или используйте перевод.</p></section>
+<section class="card table-card"><table><thead><tr><th>Учебный год</th><th>Период</th><th>Статус</th><th></th></tr></thead><tbody>@foreach (var y in Model.Years) { <tr><td><strong>@y.Name</strong></td><td>@y.Start.ToString("dd.MM.yyyy") — @y.End.ToString("dd.MM.yyyy")</td><td><span class="badge">@y.State</span></td><td><a asp-action="Index" asp-route-section="years" asp-route-edit="@y.Id">Изменить</a></td></tr> }</tbody></table></section>
