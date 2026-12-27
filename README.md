@@ -118,18 +118,6 @@ School.Tests/       Тесты бизнес-логики и HTTP-интегра�
 docs/               Руководство, архитектура, тестирование, SQL и UML
 ```
 
-## Создание и развитие базы
-
-Для воспроизводимого первоначального создания используется `EnsureCreated`, не миграции EF Core. SQL-схемы поставляются в `docs/schema-*.sql`. При изменении модели существующая база автоматически не обновляется.
-
-Перегенерировать SQL без подключения и изменения базы:
-
-```powershell
-dotnet run --project School.Web -- --export-schema
-$env:Database__Provider = 'SqlServer'
-dotnet run --project School.Web -- --export-schema
-```
-
 ## Материалы к отчёту
 
 - [Руководство пользователя](docs/USER_GUIDE.md)
